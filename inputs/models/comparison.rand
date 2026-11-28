@@ -1,0 +1,11 @@
+shared ambient : uniform(0,1,2) key trial, name "weather"
+independent wear : uniform(0,1,2,3) key group, trial, step
+proc inspect allows wear {
+  repeat 4 as step {
+    let w = sample wear as wear_here
+    stop if startup + w > limit
+    emit risk(startup,w)
+  }
+}
+trial baseline { let startup = sample ambient; limit = 5; run inspect }
+trial candidate { let startup = sample ambient; limit = 3; run inspect }

@@ -1,0 +1,2 @@
+shared windA : uniform(0,1,2) key trial, name "weather"
+shared windB : uniform(0,1) key trial, name "weather"
