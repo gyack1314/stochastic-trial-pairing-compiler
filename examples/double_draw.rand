@@ -1,0 +1,14 @@
+# 同一来源连续抽两次必须是两个不同身份；
+# 一个样本被两个表达式使用只是变量复用，不产生新抽样。
+shared ambient : uniform(0,1,2) key trial, name "weather"
+independent wear : uniform(0,1,2,3) key group, trial, step
+proc inspect allows wear {
+  repeat 2 as step {
+    let w1 = sample wear as first_draw
+    let w2 = sample wear as second_draw
+    emit risk(w1, w2)
+    emit risk(w1, w1)
+  }
+}
+trial baseline { let startup = sample ambient; run inspect }
+trial candidate { let startup = sample ambient; run inspect }

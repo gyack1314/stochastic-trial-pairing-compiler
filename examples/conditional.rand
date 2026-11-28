@@ -1,0 +1,19 @@
+# 条件采样演示：未选分支不消耗样本；同一来源连续两次抽样身份不同；
+# 一个样本被两个表达式复用不产生新抽样。
+shared ambient : uniform(0,1,2) key trial, name "weather"
+independent wear : uniform(0,1,2,3) key group, trial, step
+independent probe : uniform(0,1) key group, trial, step
+proc inspect allows wear, probe {
+  repeat 4 as step {
+    let w = sample wear as wear_here
+    if w > 1 {
+      let p = sample probe as followup
+      emit risk(w, p)
+    } else {
+      # 未选分支：不抽样 probe，w 被两个表达式复用也不产生新抽样
+      emit risk(w, w)
+    }
+  }
+}
+trial baseline { let startup = sample ambient; limit = 5; run inspect }
+trial candidate { let startup = sample ambient; limit = 3; run inspect }
